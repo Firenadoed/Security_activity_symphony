@@ -5,17 +5,26 @@ security:
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
         # used to reload user from session & other features (e.g. switch_user)
-        app_user_provider:
-            entity:
-                class: App\Entity\User
-                property: email
+        in_memory:
+            memory:
+                users:
+                    admin:
+                        password: '$2y$13$pQtOJCPcabT7wfQfbOTvGeaCfkvOwXaGadaH7lk92Wcxj76OiWqQG' 
+                        roles: 'ROLE_ADMIN'
+                    user:
+                        password: '$2y$13$pQtOJCPcabT7wfQfbOTvGeaCfkvOwXaGadaH7lk92Wcxj76OiWqQG'
+                        roles: 'ROLE_USER'
+            # entity:
+            #     class: App\Entity\User
+            #     property: email
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
         main:
             lazy: true
-            provider: app_user_provider
+            http_basic: ~
+            provider: in_memory
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -27,7 +36,7 @@ security:
     # Note: Only the *first* access control that matches will be used
     access_control:
         # - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/dashboard, roles: ROLE_USER }
+        - { path: ^/dashboard, roles: [ROLE_USER, ROLE_ADMIN] }
 
 when@test:
     security:
